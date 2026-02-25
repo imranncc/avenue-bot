@@ -65,3 +65,10 @@ class DemoTests(unittest.TestCase):
         self.assertFalse(r.stale(dict(reversed(list(book.items())))))
         book["DEMO-02"] = 1
         self.assertTrue(r.stale(book))
+
+    def test_close_a_review_permanently_on_cancellation(self):
+        r = a.Review({}, "slot,score")
+        r.cancel()
+        self.assertEqual(r.state, "canceled")
+        with self.assertRaises(RuntimeError):
+            r.cancel()
