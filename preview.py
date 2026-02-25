@@ -97,3 +97,21 @@ def summary(rows):
 def allowed(rows):
     states = set(summary(rows))
     return "ready" in states and states <= {"ready", "unchanged"}
+
+
+class Review:
+    def __init__(self, book, text):
+        self._start = dict(book)
+        self._rows = preview(self._start, text)
+        self._state = "open"
+
+    @property
+    def rows(self):
+        return self._rows
+
+    @property
+    def state(self):
+        return self._state
+
+    def stale(self, book):
+        return self._start != book

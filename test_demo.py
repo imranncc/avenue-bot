@@ -58,3 +58,10 @@ class DemoTests(unittest.TestCase):
         r = (2,"DEMO-01",5,"ready")
         self.assertFalse(a.allowed([r,(3,None,None,"unknown")]))
         self.assertTrue(a.allowed([r,(3,None,None,"unchanged")]))
+
+    def test_freeze_each_review_against_its_starting_roster(self):
+        book = {"DEMO-01":None,"DEMO-02":0}
+        r = a.Review(book, "slot,score\nDEMO-01,10")
+        self.assertFalse(r.stale(dict(reversed(list(book.items())))))
+        book["DEMO-02"] = 1
+        self.assertTrue(r.stale(book))
