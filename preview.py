@@ -20,3 +20,13 @@ def score(text):
     if value > 100:
         raise ValueError("check score")
     return value
+
+
+def read_sheet(text):
+    reader = csv.reader(io.StringIO(text), strict=True)
+    try:
+        if next(reader, []) != ["slot", "score"]:
+            raise ValueError("check header")
+        return list(reader)
+    except csv.Error:
+        raise ValueError("malformed sheet") from None
