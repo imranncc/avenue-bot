@@ -48,3 +48,7 @@ class DemoTests(unittest.TestCase):
         rows = a.preview(book, "slot,score\nDEMO-01,0\nDEMO-02,3")
         self.assertEqual(rows, ((2,"DEMO-01",0,"ready"),(3,"DEMO-02",None,"missing")))
         self.assertIsNone(book["DEMO-01"])
+
+    def test_count_review_outcomes_without_exporting_individual_scores(self):
+        self.assertEqual(a.summary(a.preview({"DEMO-01":None},
+            "slot,score\nDEMO-01,89\nbad,2")), {"ready":1,"unknown":1})

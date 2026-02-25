@@ -85,3 +85,10 @@ def preview(book, text):
             reason = classify(book, key, value)
         rows.append((line, key, value if reason == "ready" else None, reason))
     return tuple(rows)
+
+
+def summary(rows):
+    totals = {}
+    for _, _, _, status in rows:
+        totals[status] = totals.get(status, 0) + 1
+    return totals
