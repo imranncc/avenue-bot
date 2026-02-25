@@ -58,3 +58,13 @@ def candidates(rows):
         seen.add(key)
     return [(k, v, "duplicate" if k in duplicates else reason)
             for k, v, reason in records]
+
+
+def roster(entries):
+    book = {}
+    for name, mark in entries:
+        key = slot(name)
+        if key in book:
+            raise ValueError("duplicate roster slot")
+        book[key] = None if mark is None else score(mark)
+    return book

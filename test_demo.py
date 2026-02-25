@@ -32,3 +32,8 @@ class DemoTests(unittest.TestCase):
     def test_mark_every_repeated_slot_as_ambiguous(self):
         rows = [["demo-01","2"],[" DEMO-01 ",""]]
         self.assertEqual([x[2] for x in a.candidates(rows)], ["duplicate"]*2)
+
+    def test_reject_duplicate_roster_entries_before_joining_scores(self):
+        with self.assertRaises(ValueError):
+            a.roster([("demo-01",None),("DEMO-01","50")])
+        self.assertEqual(a.roster([("DEMO-01","0")])["DEMO-01"], 0)
