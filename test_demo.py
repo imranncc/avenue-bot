@@ -28,3 +28,7 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(a.parse(["DEMO-01"]), ("DEMO-01",None,"width"))
         self.assertEqual(a.parse([]), (None,None,"width"))
         self.assertEqual(a.parse(["demo-01",""])[2], "invalid")
+
+    def test_mark_every_repeated_slot_as_ambiguous(self):
+        rows = [["demo-01","2"],[" DEMO-01 ",""]]
+        self.assertEqual([x[2] for x in a.candidates(rows)], ["duplicate"]*2)

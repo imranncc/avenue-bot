@@ -47,3 +47,14 @@ def parse(row):
         return key, score(row[1]), "valid"
     except ValueError:
         return key, None, "invalid"
+
+
+def candidates(rows):
+    records = [parse(row) for row in rows]
+    seen, duplicates = set(), set()
+    for key, _, _ in records:
+        if key in seen and key:
+            duplicates.add(key)
+        seen.add(key)
+    return [(k, v, "duplicate" if k in duplicates else reason)
+            for k, v, reason in records]
