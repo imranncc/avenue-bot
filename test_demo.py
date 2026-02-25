@@ -8,3 +8,10 @@ class DemoTests(unittest.TestCase):
         for bad in ("123", "DEMO-07", "DEMO-02x"):
             with self.assertRaises(ValueError):
                 a.slot(bad)
+
+    def test_validate_percentage_scores_to_two_decimal_places(self):
+        self.assertEqual(a.score("0"), 0)
+        self.assertEqual(a.score("100.00"), 100)
+        for bad in ("", "1e2", "-1", "nan", "10.333", "100.01"):
+            with self.assertRaises(ValueError):
+                a.score(bad)
