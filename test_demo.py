@@ -15,3 +15,9 @@ class DemoTests(unittest.TestCase):
         for bad in ("", "1e2", "-1", "nan", "10.333", "100.01"):
             with self.assertRaises(ValueError):
                 a.score(bad)
+
+    def test_reject_ambiguous_score_sheet_headers(self):
+        self.assertEqual(a.read_sheet('slot,score\n"DEMO-01",0'), [["DEMO-01","0"]])
+        for text in ['"unclosed', 'slot,score\n"unclosed', "", "score,slot", "slot,score,note"]:
+            with self.assertRaises(ValueError):
+                a.read_sheet(text)
