@@ -124,3 +124,18 @@ class Review:
     def cancel(self):
         self._require_open()
         self._state = "canceled"
+
+
+    def confirm(self, book, phrase):
+        self._require_open()
+        if self.stale(book):
+            self._state = "expired"
+            raise RuntimeError("roster changed")
+        if phrase != "APPLY DEMO" or not allowed(self.rows):
+            raise ValueError("review blocked")
+        updated = dict(book)
+        for _, key, value, state in self.rows:
+            if state == "ready":
+                updated[key] = value
+        self._state = "applied"
+        return updated
