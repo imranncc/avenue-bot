@@ -68,3 +68,11 @@ def roster(entries):
             raise ValueError("duplicate roster slot")
         book[key] = None if mark is None else score(mark)
     return book
+
+
+def classify(book, key, value):
+    if key not in book:
+        return "missing"
+    if book[key] is None:
+        return "ready"
+    return "unchanged" if value == book[key] else "occupied"

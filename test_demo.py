@@ -37,3 +37,8 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             a.roster([("demo-01",None),("DEMO-01","50")])
         self.assertEqual(a.roster([("DEMO-01","0")])["DEMO-01"], 0)
+
+    def test_separate_missing_matches_from_unchanged_and_occupied_slots(self):
+        book = {"a":None,"b":0}
+        self.assertEqual([a.classify(book,k,v) for k,v in
+            [("a",0),("b",0),("b",1),("c",0)]], ["ready","unchanged","occupied","missing"])
