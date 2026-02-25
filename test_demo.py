@@ -82,3 +82,16 @@ class DemoTests(unittest.TestCase):
         self.assertIsNone(book["DEMO-01"])
         with self.assertRaises(RuntimeError):
             r.confirm(book,"APPLY DEMO")
+
+    def test_prevent_stale_and_canceled_confirmations_from_replaying(self):
+        for cancel in (True,False):
+            book = {"DEMO-01":None}
+            r = a.Review(book, "slot,score\nDEMO-01,20")
+            if cancel:
+                r.cancel()
+            book["DEMO-01"] = 1
+            with self.assertRaises(RuntimeError):
+                r.confirm(book,"APPLY DEMO")
+            book["DEMO-01"] = None
+            with self.assertRaises(RuntimeError):
+                r.confirm(book,"APPLY DEMO")
