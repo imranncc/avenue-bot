@@ -76,3 +76,12 @@ def classify(book, key, value):
     if book[key] is None:
         return "ready"
     return "unchanged" if value == book[key] else "occupied"
+
+
+def preview(book, text):
+    rows = []
+    for line, (key, value, reason) in enumerate(candidates(read_sheet(text)), 2):
+        if reason == "valid":
+            reason = classify(book, key, value)
+        rows.append((line, key, value if reason == "ready" else None, reason))
+    return tuple(rows)
