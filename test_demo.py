@@ -42,3 +42,9 @@ class DemoTests(unittest.TestCase):
         book = {"a":None,"b":0}
         self.assertEqual([a.classify(book,k,v) for k,v in
             [("a",0),("b",0),("b",1),("c",0)]], ["ready","unchanged","occupied","missing"])
+
+    def test_build_an_immutable_row_preview_without_touching_the_roster(self):
+        book = {"DEMO-01":None}
+        rows = a.preview(book, "slot,score\nDEMO-01,0\nDEMO-02,3")
+        self.assertEqual(rows, ((2,"DEMO-01",0,"ready"),(3,"DEMO-02",None,"missing")))
+        self.assertIsNone(book["DEMO-01"])
