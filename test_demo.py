@@ -21,3 +21,10 @@ class DemoTests(unittest.TestCase):
         for text in ['"unclosed', 'slot,score\n"unclosed', "", "score,slot", "slot,score,note"]:
             with self.assertRaises(ValueError):
                 a.read_sheet(text)
+
+    def test_keep_malformed_rows_out_of_the_review_log(self):
+        self.assertEqual(a.parse(["private","55"]), (None,None,"unknown"))
+        self.assertEqual(a.parse(["extra"])[2], "width")
+        self.assertEqual(a.parse(["DEMO-01"]), ("DEMO-01",None,"width"))
+        self.assertEqual(a.parse([]), (None,None,"width"))
+        self.assertEqual(a.parse(["demo-01",""])[2], "invalid")

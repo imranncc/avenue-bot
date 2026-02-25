@@ -30,3 +30,20 @@ def read_sheet(text):
         return list(reader)
     except csv.Error:
         raise ValueError("malformed sheet") from None
+
+
+def parse(row):
+    if len(row) != 2:
+        try:
+            key = slot(row[0]) if row else None
+        except ValueError:
+            key = None
+        return key, None, "width"
+    try:
+        key = slot(row[0])
+    except ValueError:
+        return None, None, "unknown"
+    try:
+        return key, score(row[1]), "valid"
+    except ValueError:
+        return key, None, "invalid"
