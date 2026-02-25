@@ -95,3 +95,10 @@ class DemoTests(unittest.TestCase):
             book["DEMO-01"] = None
             with self.assertRaises(RuntimeError):
                 r.confirm(book,"APPLY DEMO")
+
+    def test_add_a_mixed_rehearsal_with_an_occupied_slot_and_duplicates(self):
+        book, r = a.fixture()
+        self.assertEqual(a.summary(r.rows), {"ready":1,"occupied":1,"duplicate":2,"missing":1})
+        with self.assertRaises(ValueError):
+            r.confirm(book, "APPLY DEMO")
+        self.assertIsNone(book["DEMO-01"])

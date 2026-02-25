@@ -139,3 +139,11 @@ class Review:
                 updated[key] = value
         self._state = "applied"
         return updated
+
+
+def fixture(clean=False):
+    book = roster([("DEMO-01",None), ("DEMO-02","0"), ("DEMO-03",None)])
+    text = "slot,score\nDEMO-01,86.5\nDEMO-02,0\nDEMO-03,77"
+    if not clean:
+        text = "slot,score\nDEMO-01,86.5\nDEMO-02,80\nDEMO-03,77\nDEMO-03,75\nDEMO-04,10"
+    return book, Review(book, text)
