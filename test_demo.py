@@ -143,3 +143,8 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual(a.summary(r.rows), {"duplicate":2})
                 self.assertFalse(a.allowed(r.rows))
                 self.assertTrue(all(row[2] is None for row in r.rows))
+
+    def test_normalize_broken_csv_into_a_single_safe_error(self):
+        for raw in ('"hidden', 'slot,score\n"hidden', 'slot,score\n"x"bad,4'):
+            with self.assertRaisesRegex(ValueError, "^malformed sheet$"):
+                a.read_sheet(raw)
