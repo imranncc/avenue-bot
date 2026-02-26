@@ -178,3 +178,13 @@ def rehearse(clean, read=input, write=print):
         write("Resolve blocked rows before confirmation.")
         review.cancel()
     return receipt(review), book
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--clean", action="store_true", help="show the confirmable batch")
+    result, _ = rehearse(parser.parse_args().clean)
+    print()
+    print(json.dumps(result, sort_keys=True))
