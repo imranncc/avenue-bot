@@ -28,3 +28,17 @@ def pages(cells, size=2):
 def roster():
     return tuple(Cell("DEMO-0"+str(i), 0 if i == 2 else None, i == 6)
                  for i in range(1,7))
+
+
+def discover(sequence, expected=6):
+    cells = {}
+    for index, (number, batch) in enumerate(sequence,1):
+        if number != index or not batch:
+            raise ValueError("incomplete page")
+        for cell in batch:
+            if cell.key in cells:
+                raise ValueError("duplicate control")
+            cells[cell.key] = cell
+    if len(cells) != expected:
+        raise ValueError("incomplete roster")
+    return tuple(cells.values())
