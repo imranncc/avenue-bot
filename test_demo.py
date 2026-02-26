@@ -166,3 +166,14 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         with self.assertRaisesRegex(ValueError,"duplicate"):
             app.discover(app.pages(app.roster()[:5]+app.roster()[:1]))
+
+    def test_bind_each_sheet_to_a_versioned_roster_snapshot(self):
+        import gradebook as app
+        s=app.initial()
+        self.assertEqual(s.marks(),app.replace(s,revision=2).marks())
+        self.assertNotEqual(s,app.replace(s,revision=2))
+
+    def test_reject_bad_snapshot(self):
+        import gradebook as app
+        with self.assertRaises(ValueError): app.Snapshot(-1,app.roster())
+        with self.assertRaises(ValueError): app.Snapshot(0,())

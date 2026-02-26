@@ -42,3 +42,21 @@ def discover(sequence, expected=6):
     if len(cells) != expected:
         raise ValueError("incomplete roster")
     return tuple(cells.values())
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    revision: int
+    cells: tuple
+
+    def __post_init__(self):
+        if type(self.revision) is not int or self.revision < 0:
+            raise ValueError("revision")
+        object.__setattr__(self,"cells",discover(pages(self.cells)))
+
+    def marks(self):
+        return {c.key:c.mark for c in self.cells}
+
+
+def initial():
+    return Snapshot(0,roster())
