@@ -115,3 +115,12 @@ class Review:
 
     def stale(self, book):
         return self._start != book
+
+
+    def _require_open(self):
+        if self.state != "open":
+            raise RuntimeError("closed review")
+
+    def cancel(self):
+        self._require_open()
+        self._state = "canceled"
