@@ -129,3 +129,9 @@ class DemoTests(unittest.TestCase):
         output = subprocess.check_output([sys.executable, "preview.py", "--clean"],
             input="APPLY DEMO\n", text=True, timeout=3)
         self.assertEqual(json.loads(output.splitlines()[-1])["applied"], 2)
+
+    def test_document_the_rehearsal_and_its_privacy_boundary(self):
+        from pathlib import Path
+        import json
+        result, _ = a.rehearse(True, lambda _: "APPLY DEMO", str)
+        self.assertIn(json.dumps(result, sort_keys=True), Path("README.md").read_text())
