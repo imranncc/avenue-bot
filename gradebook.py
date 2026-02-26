@@ -16,3 +16,15 @@ class Cell:
             object.__setattr__(self, "mark", score(str(self.mark)))
         if type(self.locked) is not bool:
             raise ValueError("permission")
+
+
+def pages(cells, size=2):
+    if type(size) is not int or size < 1:
+        raise ValueError("page size")
+    cells = tuple(cells)
+    return tuple((i//size+1, cells[i:i+size]) for i in range(0,len(cells),size))
+
+
+def roster():
+    return tuple(Cell("DEMO-0"+str(i), 0 if i == 2 else None, i == 6)
+                 for i in range(1,7))

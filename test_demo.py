@@ -145,3 +145,12 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         with self.assertRaises(ValueError):
             app.Cell("DEMO-01", locked="yes")
+
+    def test_split_the_demo_roster_into_stable_pages(self):
+        import gradebook as app
+        self.assertEqual([len(p) for _,p in app.pages(app.roster(),4)],[4,2])
+
+    def test_reject_empty_page_size(self):
+        import gradebook as app
+        with self.assertRaises(ValueError):
+            app.pages([],0)
