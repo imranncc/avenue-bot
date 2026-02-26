@@ -115,3 +115,11 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(a.receipt(r)["applied"], 2)
         self.assertEqual(updated["DEMO-02"], 0)
         self.assertNotIn("DEMO", str(a.receipt(r)))
+
+    def test_cancel_the_rehearsal_on_interrupted_or_unexpected_input(self):
+        for exc in (KeyboardInterrupt, EOFError):
+            def stop(_):
+                raise exc()
+            self.assertEqual(a.rehearse(True, stop, str)[0]["state"], "canceled")
+        self.assertEqual(a.rehearse(True, lambda _: "yes", str)[0]["applied"], 0)
+        self.assertEqual(a.rehearse(False, self.fail, str)[0]["applied"], 0)

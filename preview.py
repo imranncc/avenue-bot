@@ -159,3 +159,22 @@ def receipt(review):
     counts = summary(review.rows)
     return {"state":review.state, "counts":counts,
             "applied":counts.get("ready",0) if review.state == "applied" else 0}
+
+
+def rehearse(clean, read=input, write=print):
+    book, review = fixture(clean)
+    for line in display(review):
+        write(line)
+    if allowed(review.rows):
+        try:
+            answer = read("Type APPLY DEMO to update a copy or Enter to cancel. ")
+        except (KeyboardInterrupt, EOFError):
+            answer = ""
+        if answer == "APPLY DEMO":
+            book = review.confirm(book, answer)
+        else:
+            review.cancel()
+    else:
+        write("Resolve blocked rows before confirmation.")
+        review.cancel()
+    return receipt(review), book
