@@ -102,3 +102,8 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.confirm(book, "APPLY DEMO")
         self.assertIsNone(book["DEMO-01"])
+
+    def test_render_a_numbered_preview_with_masked_blocked_values(self):
+        lines = list(a.display(a.fixture()[1]))
+        self.assertIn("86.5",lines[0])
+        self.assertNotIn("80",lines[1])
