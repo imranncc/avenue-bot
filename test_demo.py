@@ -107,3 +107,11 @@ class DemoTests(unittest.TestCase):
         lines = list(a.display(a.fixture()[1]))
         self.assertIn("86.5",lines[0])
         self.assertNotIn("80",lines[1])
+
+    def test_return_a_compact_receipt_for_each_terminal_state(self):
+        book, r = a.fixture(True)
+        self.assertEqual(a.receipt(r)["applied"], 0)
+        updated = r.confirm(book, "APPLY DEMO")
+        self.assertEqual(a.receipt(r)["applied"], 2)
+        self.assertEqual(updated["DEMO-02"], 0)
+        self.assertNotIn("DEMO", str(a.receipt(r)))
