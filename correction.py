@@ -23,3 +23,11 @@ def replace(previous, book, sheet):
     revised = Review(book, sheet)
     previous.cancel()
     return revised
+
+
+def reconciled(before, review, after):
+    if review.state != "applied" or review.stale(before) or before.keys() != after.keys():
+        return False
+    expected = {key:value for _,key,value,state in review.rows if state == "ready"}
+    changed = {k:v for k,v in after.items() if before[k] != v}
+    return changed == expected and len(changed) == receipt(review)["applied"]
