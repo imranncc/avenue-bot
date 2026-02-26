@@ -177,3 +177,14 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         with self.assertRaises(ValueError): app.Snapshot(-1,app.roster())
         with self.assertRaises(ValueError): app.Snapshot(0,())
+
+    def test_distinguish_locked_cells_from_eligible_blank_scores(self):
+        import gradebook as app
+        rows=list(app.inspect(app.initial(),app.CLEAN+"\nDEMO-06,44"))
+        self.assertEqual(rows[-1][2:],(None,"locked"))
+        self.assertFalse(app.allowed(rows))
+
+    def test_locked_duplicates_stay_hidden(self):
+        import gradebook as app
+        rows=list(app.inspect(app.initial(),"slot,score\nDEMO-06,1\nDEMO-06,2"))
+        self.assertEqual([r[-1] for r in rows],["duplicate"]*2)
