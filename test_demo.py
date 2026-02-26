@@ -148,3 +148,13 @@ class DemoTests(unittest.TestCase):
         for raw in ('"hidden', 'slot,score\n"hidden', 'slot,score\n"x"bad,4'):
             with self.assertRaisesRegex(ValueError, "^malformed sheet$"):
                 a.read_sheet(raw)
+
+    def test_compare_the_review_outcomes_of_two_fictional_sheets(self):
+        from correction import changes
+        old = a.fixture()[1]
+        new = a.fixture(True)[1]
+        diff = changes(old,new)
+        self.assertEqual(diff["DEMO-03"], (("duplicate","duplicate"),("ready",)))
+        self.assertEqual(diff["DEMO-04"], (("missing",),()))
+        self.assertNotIn("DEMO-01",diff)
+        self.assertNotIn("86.5",str(diff))
