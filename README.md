@@ -17,3 +17,8 @@ The first column counts CSV records including the header. Each slot is fictional
 Parsing, matching and display are read-only. A review retains a snapshot. If the roster changes before confirmation the review expires. A new rehearsal is required. A closed review cannot run twice. These checks demonstrate single-process behavior. They provide no concurrency guarantees for a remote system.
 
 Run python3 -m unittest -v test_demo to exercise format errors, zero preservation, duplicate keys, masking, stale state, cancellation and the terminal receipt.
+
+
+## Correct the rehearsal
+
+Run python3 correction.py. Compare the original conflicts with the replacement. The outcome comparison only describes eligibility. Examine the replacement preview for any changed marks. Press Enter to cancel or type APPLY DEMO to confirm a copy. The demo checks the changed slots against the new review and its aggregate count. A malformed replacement leaves the original review open. A successful replacement cancels it. See DECISIONS.md for the malformed duplicate and CSV failure cases.
