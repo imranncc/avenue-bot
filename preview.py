@@ -153,3 +153,9 @@ def display(review):
     for number, key, value, status in review.rows:
         shown = "-" if value is None else str(value)
         yield f"{number:>3}  {key or '-------'}  {shown:>6}  {status}"
+
+
+def receipt(review):
+    counts = summary(review.rows)
+    return {"state":review.state, "counts":counts,
+            "applied":counts.get("ready",0) if review.state == "applied" else 0}
