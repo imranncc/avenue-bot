@@ -10,3 +10,8 @@ Keep only the recognized slot from a bad-width row until duplicate detection fin
 ## Give callers one parse failure
 
 An unterminated quoted record escaped as a CSV exception. Convert a broken header or body to the same fixed message. Reject the entire sheet before rendering rows. Salvaging a partial file would leave the reviewer uncertain about the omitted records.
+
+
+## The outcome diff cannot authorize a change
+
+Two different scores for the same empty slot both appear ready. An empty eligibility diff therefore says nothing about whether the value changed. Always display the replacement, retire its predecessor and require fresh confirmation. Keep the value out of the shareable receipt.
