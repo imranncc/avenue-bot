@@ -72,3 +72,13 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(r.state, "canceled")
         with self.assertRaises(RuntimeError):
             r.cancel()
+
+    def test_confirm_an_entire_batch_on_a_fresh_in_memory_copy(self):
+        book = {"DEMO-01":None}
+        r = a.Review(book, "slot,score\nDEMO-01,0")
+        with self.assertRaises(ValueError):
+            r.confirm(book,"yes")
+        self.assertEqual(r.confirm(book,"APPLY DEMO"), {"DEMO-01":0})
+        self.assertIsNone(book["DEMO-01"])
+        with self.assertRaises(RuntimeError):
+            r.confirm(book,"APPLY DEMO")
