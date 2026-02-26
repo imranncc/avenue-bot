@@ -135,3 +135,11 @@ class DemoTests(unittest.TestCase):
         import json
         result, _ = a.rehearse(True, lambda _: "APPLY DEMO", str)
         self.assertIn(json.dumps(result, sort_keys=True), Path("README.md").read_text())
+
+    def test_withhold_every_candidate_for_a_malformed_duplicate(self):
+        for bad in ("DEMO-01","DEMO-01,20,extra","DEMO-01,"):
+            for pair in (["DEMO-01,5",bad],[bad,"DEMO-01,5"]):
+                r = a.Review({"DEMO-01":None},"slot,score\n"+"\n".join(pair))
+                self.assertEqual(a.summary(r.rows), {"duplicate":2})
+                self.assertFalse(a.allowed(r.rows))
+                self.assertTrue(all(row[2] is None for row in r.rows))
