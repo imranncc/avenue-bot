@@ -135,3 +135,13 @@ class DemoTests(unittest.TestCase):
         import json
         result, _ = a.rehearse(True, lambda _: "APPLY DEMO", str)
         self.assertIn(json.dumps(result, sort_keys=True), Path("README.md").read_text())
+
+    def test_model_fictional_grade_cells_with_explicit_edit_permissions(self):
+        import gradebook as app
+        self.assertEqual(app.Cell(" demo-01 ", "0").mark,0)
+        self.assertTrue(app.Cell("DEMO-02",locked=True).locked)
+
+    def test_reject_ambiguous_permission(self):
+        import gradebook as app
+        with self.assertRaises(ValueError):
+            app.Cell("DEMO-01", locked="yes")
