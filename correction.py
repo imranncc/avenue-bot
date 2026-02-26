@@ -15,3 +15,11 @@ def changes(previous, replacement):
     return {k:(left.get(k,()), right.get(k,()))
             for k in sorted(left.keys() | right.keys())
             if left.get(k) != right.get(k)}
+
+
+def replace(previous, book, sheet):
+    if previous.state != "open" or previous.stale(book):
+        raise RuntimeError("restart review")
+    revised = Review(book, sheet)
+    previous.cancel()
+    return revised
