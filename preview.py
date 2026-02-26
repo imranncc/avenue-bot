@@ -147,3 +147,9 @@ def fixture(clean=False):
     if not clean:
         text = "slot,score\nDEMO-01,86.5\nDEMO-02,80\nDEMO-03,77\nDEMO-03,75\nDEMO-04,10"
     return book, Review(book, text)
+
+
+def display(review):
+    for number, key, value, status in review.rows:
+        shown = "-" if value is None else str(value)
+        yield f"{number:>3}  {key or '-------'}  {shown:>6}  {status}"
