@@ -52,3 +52,9 @@ class DemoTests(unittest.TestCase):
     def test_count_review_outcomes_without_exporting_individual_scores(self):
         self.assertEqual(a.summary(a.preview({"DEMO-01":None},
             "slot,score\nDEMO-01,89\nbad,2")), {"ready":1,"unknown":1})
+
+    def test_block_empty_batches_and_unresolved_rows(self):
+        self.assertFalse(a.allowed([]))
+        r = (2,"DEMO-01",5,"ready")
+        self.assertFalse(a.allowed([r,(3,None,None,"unknown")]))
+        self.assertTrue(a.allowed([r,(3,None,None,"unchanged")]))

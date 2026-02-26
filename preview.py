@@ -92,3 +92,8 @@ def summary(rows):
     for _, _, _, status in rows:
         totals[status] = totals.get(status, 0) + 1
     return totals
+
+
+def allowed(rows):
+    states = set(summary(rows))
+    return "ready" in states and states <= {"ready", "unchanged"}
