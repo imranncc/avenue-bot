@@ -107,3 +107,13 @@ def write(cells,target):
     if old.key != key or old.locked or old.mark is not None:
         raise RuntimeError("control changed")
     cells[index] = replace(old,mark=value)
+
+
+def verified(original, working, rows):
+    expected = {key:value for _,key,value,state in rows if state=="ready"}
+    if len(original.cells) != len(working):
+        return False
+    for old,new in zip(original.cells,working):
+        if new != replace(old,mark=expected.get(old.key,old.mark)):
+            return False
+    return True

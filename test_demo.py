@@ -226,3 +226,21 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         for t in [(1,2,"DEMO-01",6),(3,2,"DEMO-06",2),(7,1,"DEMO-01",3),(1,0,"DEMO-01",3)]:
             with self.assertRaises(RuntimeError):app.write(list(app.roster()),t)
+
+    def test_verify_the_complete_gradebook_after_entering_scores(self):
+        import gradebook as app
+        s=app.initial()
+        rows=tuple(app.inspect(s,app.CLEAN))
+        cells=list(s.cells)
+        for t in app.targets(s,rows):app.write(cells,t)
+        self.assertTrue(app.verified(s,cells,rows))
+        cells[0]=app.replace(cells[0],mark=75)
+        self.assertFalse(app.verified(s,cells,rows))
+
+    def test_detect_permission_drift(self):
+        import gradebook as app
+        s=app.initial()
+        cells=list(s.cells)
+        cells[-1]=app.replace(cells[-1],locked=False)
+        self.assertFalse(app.verified(s,cells,[]))
+        self.assertFalse(app.verified(s,cells[:-1],[]))
