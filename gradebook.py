@@ -236,3 +236,21 @@ def shell():
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Avenue • Practice gradebook</title>
 <script id=cases type=application/json>""" + data_block() + "</script>"
+
+
+def panel():
+    return """<style>
+*{box-sizing:border-box}body{margin:5vw auto;max-width:970px;padding:18px;background:#f4f5f0;color:#163b3a;font:16px/1.45 system-ui}
+h1{font-size:clamp(30px,6vw,54px);letter-spacing:-.05em;margin:8px 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:18px}
+section{background:white;padding:15px;border-radius:16px}table{width:100%;border-collapse:collapse}
+th,td{padding:9px 3px;text-align:left;border-bottom:1px solid #ddd;font-size:clamp(12px,2vw,15px)}
+button,select{padding:12px;border:1px solid #aac0b6;background:white;color:inherit;border-radius:9px;font:inherit;margin:5px 0}
+button:enabled{cursor:pointer}button:disabled{opacity:.5}#apply{background:#125d53;color:white}#notice{padding:12px;background:#e0ebe1}
+</style><small>AVENUE / OFFLINE PRACTICE</small><h1>Review the gradebook</h1>
+<p>Fictional scores only. Choose a case and inspect the proposed changes. Nothing is saved.</p>
+<label>Scenario <select id=choice></select></label>
+<main><section><h2>Gradebook</h2><table aria-label="Gradebook"><thead><tr><th>Slot<th>Score<th>Access</thead><tbody id=book></tbody></table></section>
+<section><h2>Incoming scores</h2><table aria-label="Incoming"><thead><tr><th>Slot<th>Mark<th>Outcome</thead><tbody id=rows></tbody></table></section></main>
+<p id=notice role=status></p><button id=apply>Apply demo</button> <button id=cancel>Cancel</button>
+<button id=undo>Undo</button> <button id=reset>Start again</button>"""
