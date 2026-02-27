@@ -172,3 +172,11 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             replace(old, book, "slot,score")
         self.assertIsNone(book["DEMO-01"])
+
+    def test_reconcile_applied_counts_against_the_resulting_roster(self):
+        from correction import reconciled
+        book, review = a.fixture(True)
+        result = review.confirm(book,"APPLY DEMO")
+        self.assertTrue(reconciled(book,review,result))
+        for altered in ({},dict(result, **{"DEMO-01":77}),dict(result, **{"DEMO-02":4})):
+            self.assertFalse(reconciled(book,review,altered))
