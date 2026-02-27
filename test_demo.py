@@ -158,3 +158,17 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(diff["DEMO-04"], (("missing",),()))
         self.assertNotIn("DEMO-01",diff)
         self.assertNotIn("86.5",str(diff))
+
+    def test_invalidate_the_prior_review_when_a_replacement_parses(self):
+        from correction import replace
+        book, old = a.fixture()
+        with self.assertRaises(ValueError):
+            replace(old, book, 'slot,score\n"broken')
+        self.assertEqual(old.state,"open")
+        with self.assertRaises(RuntimeError):
+            replace(old, {}, "slot,score")
+        new = replace(old, book, "slot,score\nDEMO-01,6")
+        self.assertEqual((old.state,new.state),("canceled","open"))
+        with self.assertRaises(RuntimeError):
+            replace(old, book, "slot,score")
+        self.assertIsNone(book["DEMO-01"])
