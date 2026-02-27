@@ -180,3 +180,11 @@ class DemoTests(unittest.TestCase):
         self.assertTrue(reconciled(book,review,result))
         for altered in ({},dict(result, **{"DEMO-01":77}),dict(result, **{"DEMO-02":4})):
             self.assertFalse(reconciled(book,review,altered))
+
+    def test_rehearse_a_correction_through_a_second_confirmation(self):
+        import json, subprocess, sys
+        for answer, count in [("\n",0),("APPLY DEMO\n",2)]:
+            out = subprocess.check_output([sys.executable,"correction.py"],text=True,input=answer,timeout=3)
+            result = json.loads(out.splitlines()[-1])
+            self.assertEqual(result["applied"],count)
+            self.assertNotIn("DEMO-",str(result))
