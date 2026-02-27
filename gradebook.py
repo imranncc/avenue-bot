@@ -221,3 +221,18 @@ def simulate(name):
     if state=="applied":
         data["restored"] = view(desk.undo())
     return data
+
+
+def data_block():
+    import json
+    cases = {name:simulate(name) for name in
+             ("Ready","Duplicate","Locked","Occupied","Interrupted","Lost write")}
+    return json.dumps(cases).replace("<",r"\u003c")
+
+
+def shell():
+    return """<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Avenue • Practice gradebook</title>
+<script id=cases type=application/json>""" + data_block() + "</script>"

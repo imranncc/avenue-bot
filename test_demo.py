@@ -414,3 +414,15 @@ class DemoTests(unittest.TestCase):
             r=app.simulate(name)
             self.assertEqual(r["before"],r["after"])
             self.assertNotIn("restored",r)
+
+    def test_embed_only_the_fictional_scenarios_in_an_offline_review_page(self):
+        import gradebook as app
+        import json
+        d=json.loads(app.data_block())
+        self.assertEqual(len(d),6)
+        self.assertEqual(d["Lost write"]["state"],"readback mismatch")
+
+    def test_no_network_defaults(self):
+        import gradebook as app
+        self.assertIn("default-src 'none'",app.shell())
+        self.assertNotIn(" src=",app.shell())
