@@ -390,3 +390,14 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         s=app.initial()
         with self.assertRaises(ValueError):app.receipt(s,app.Snapshot(1,s.cells[::-1]))
+
+    def test_offer_clean_blocked_and_interrupted_practice_batches(self):
+        import gradebook as app
+        for name,reason in [("Duplicate","duplicate"),("Locked","locked"),("Occupied","occupied")]:
+            rows=app.Proposal(app.initial(),app.scenario(name)[0]).rows()
+            self.assertIn(reason,[r[-1] for r in rows])
+            self.assertFalse(app.allowed(rows))
+
+    def test_fixed_scenario_names(self):
+        import gradebook as app
+        with self.assertRaises(KeyError):app.scenario("custom")
