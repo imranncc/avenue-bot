@@ -176,3 +176,11 @@ class ReversibleDesk(Desk):
         self.current = replace(self.previous,revision=self.current.revision+1)
         self.previous = None
         return self.current
+
+
+def receipt(before,after):
+    if [c.key for c in before.cells] != [c.key for c in after.cells]:
+        raise ValueError("roster mismatch")
+    return dict(revision=after.revision,
+                changed=sum(a.mark!=b.mark for a,b in zip(before.cells,after.cells)),
+                filled=sum(c.mark is not None for c in after.cells))
