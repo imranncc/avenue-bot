@@ -436,3 +436,13 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         self.assertNotIn("<input",app.panel())
         self.assertNotIn("<form",app.panel())
+
+    def test_reset_the_browser_review_whenever_the_scenario_changes(self):
+        import gradebook as app
+        self.assertIn("disabled=!preview.ready",app.script())
+        self.assertIn("onchange=",app.script())
+
+    def test_no_html_cell_injection(self):
+        import gradebook as app
+        self.assertIn(".textContent=val",app.script())
+        self.assertNotIn("innerHTML",app.script())
