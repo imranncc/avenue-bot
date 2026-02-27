@@ -244,3 +244,17 @@ class DemoTests(unittest.TestCase):
         cells[-1]=app.replace(cells[-1],locked=False)
         self.assertFalse(app.verified(s,cells,[]))
         self.assertFalse(app.verified(s,cells[:-1],[]))
+
+    def test_publish_a_new_in_memory_revision_only_after_readback(self):
+        import gradebook as app
+        s=app.initial()
+        result=app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO")
+        self.assertEqual(result.revision,1)
+        self.assertEqual(result.marks()["DEMO-05"],0)
+        self.assertIsNone(s.marks()["DEMO-05"])
+
+    def test_silent_write_loss(self):
+        import gradebook as app
+        s=app.initial()
+        with self.assertRaisesRegex(RuntimeError,"readback"):
+            app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",lambda c,t:None)

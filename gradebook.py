@@ -117,3 +117,13 @@ def verified(original, working, rows):
         if new != replace(old,mark=expected.get(old.key,old.mark)):
             return False
     return True
+
+
+def apply(current,proposal,phrase,writer=write):
+    batch = proposal.authorize(current,phrase)
+    working = list(current.cells)
+    for target in batch:
+        writer(working,target)
+    if not verified(current,working,proposal.rows()):
+        raise RuntimeError("readback mismatch")
+    return Snapshot(current.revision+1,tuple(working))
