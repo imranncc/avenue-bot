@@ -71,3 +71,12 @@ def inspect(snapshot, sheet):
         if key in locked and state == "ready":
             value,state = None,"locked"
         yield number,key,value,state
+
+
+def targets(snapshot, rows, size=2):
+    if not allowed(rows):
+        raise ValueError("blocked review")
+    locations = {cell.key:(page,i) for page,batch in pages(snapshot.cells,size)
+                 for i,cell in enumerate(batch,1)}
+    return tuple((*locations[key],key,value) for _,key,value,status in rows
+                 if status == "ready")

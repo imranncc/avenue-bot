@@ -188,3 +188,15 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         rows=list(app.inspect(app.initial(),"slot,score\nDEMO-06,1\nDEMO-06,2"))
         self.assertEqual([r[-1] for r in rows],["duplicate"]*2)
+
+    def test_map_eligible_rows_back_to_their_visible_controls(self):
+        import gradebook as app
+        s=app.initial()
+        rows=tuple(app.inspect(s,app.CLEAN))
+        self.assertEqual([t[:2] for t in app.targets(s,rows)],[(1,1),(2,1),(3,1)])
+        r=app.Snapshot(1,s.cells[::-1])
+        self.assertEqual(app.targets(r,rows,3)[0][:2],(2,3))
+
+    def test_empty_target_batch(self):
+        import gradebook as app
+        with self.assertRaises(ValueError): app.targets(app.initial(),[])
