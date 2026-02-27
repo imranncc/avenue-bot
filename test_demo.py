@@ -288,3 +288,23 @@ class DemoTests(unittest.TestCase):
         d.begin(app.CLEAN)
         d.cancel()
         with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO")
+
+    def test_restore_the_previous_demo_without_reviving_stale_approvals(self):
+        import gradebook as app
+        d=app.ReversibleDesk()
+        d.begin(app.CLEAN)
+        old=d.pending
+        d.confirm("APPLY DEMO")
+        s=d.undo()
+        self.assertEqual(s.cells,app.roster())
+        self.assertEqual(s.revision,2)
+        with self.assertRaises(RuntimeError):old.authorize(s,"APPLY DEMO")
+        with self.assertRaises(RuntimeError):d.undo()
+
+    def test_reject_stale_undo(self):
+        import gradebook as app
+        d=app.ReversibleDesk()
+        d.begin(app.CLEAN)
+        d.confirm("APPLY DEMO")
+        d.current=app.replace(d.current,revision=9)
+        with self.assertRaises(RuntimeError):d.undo()
