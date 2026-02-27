@@ -200,3 +200,17 @@ class DemoTests(unittest.TestCase):
     def test_empty_target_batch(self):
         import gradebook as app
         with self.assertRaises(ValueError): app.targets(app.initial(),[])
+
+    def test_expire_confirmations_when_the_roster_revision_changes(self):
+        import gradebook as app
+        s=app.initial()
+        p=app.Proposal(s,app.CLEAN)
+        with self.assertRaises(RuntimeError):
+            p.authorize(app.replace(s,revision=2),"APPLY DEMO")
+        self.assertEqual(len(p.authorize(s,"APPLY DEMO")),3)
+
+    def test_reject_unconfirmed_edit(self):
+        import gradebook as app
+        s=app.initial()
+        with self.assertRaises(ValueError):
+            app.Proposal(s,app.CLEAN).authorize(s,"yes")
