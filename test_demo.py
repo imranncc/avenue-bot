@@ -271,3 +271,20 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         s=app.initial()
         self.assertEqual(app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",app.fail_on(4)).revision,1)
+
+    def test_consume_each_confirmation_once_even_when_entry_fails(self):
+        import gradebook as app
+        d=app.Desk()
+        d.begin(app.CLEAN)
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO",app.fail_on(2))
+        with self.assertRaisesRegex(RuntimeError,"no review"): d.confirm("APPLY DEMO")
+        d.begin(app.CLEAN)
+        self.assertEqual(d.confirm("APPLY DEMO").revision,1)
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO")
+
+    def test_cancel_desk(self):
+        import gradebook as app
+        d=app.Desk()
+        d.begin(app.CLEAN)
+        d.cancel()
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO")
