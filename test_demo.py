@@ -123,3 +123,9 @@ class DemoTests(unittest.TestCase):
             self.assertEqual(a.rehearse(True, stop, str)[0]["state"], "canceled")
         self.assertEqual(a.rehearse(True, lambda _: "yes", str)[0]["applied"], 0)
         self.assertEqual(a.rehearse(False, self.fail, str)[0]["applied"], 0)
+
+    def test_expose_two_fixed_scenarios_through_the_command_line(self):
+        import subprocess, sys, json
+        output = subprocess.check_output([sys.executable, "preview.py", "--clean"],
+            input="APPLY DEMO\n", text=True, timeout=3)
+        self.assertEqual(json.loads(output.splitlines()[-1])["applied"], 2)
