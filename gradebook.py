@@ -96,3 +96,14 @@ class Proposal:
         if phrase != "APPLY DEMO":
             raise ValueError("confirmation required")
         return targets(current,self.rows())
+
+
+def write(cells,target):
+    page,row,key,value = target
+    index = (page-1)*2+row-1
+    if row not in (1,2) or not 0 <= index < len(cells):
+        raise RuntimeError("missing control")
+    old = cells[index]
+    if old.key != key or old.locked or old.mark is not None:
+        raise RuntimeError("control changed")
+    cells[index] = replace(old,mark=value)

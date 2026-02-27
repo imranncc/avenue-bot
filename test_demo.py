@@ -214,3 +214,15 @@ class DemoTests(unittest.TestCase):
         s=app.initial()
         with self.assertRaises(ValueError):
             app.Proposal(s,app.CLEAN).authorize(s,"yes")
+
+    def test_check_each_target_against_its_current_page_and_row(self):
+        import gradebook as app
+        cells=list(app.roster())
+        app.write(cells,(1,1,"DEMO-01",0))
+        self.assertEqual(cells[0].mark,0)
+        with self.assertRaises(RuntimeError):app.write(cells,(1,1,"DEMO-01",1))
+
+    def test_moved_or_locked_controls(self):
+        import gradebook as app
+        for t in [(1,2,"DEMO-01",6),(3,2,"DEMO-06",2),(7,1,"DEMO-01",3),(1,0,"DEMO-01",3)]:
+            with self.assertRaises(RuntimeError):app.write(list(app.roster()),t)
