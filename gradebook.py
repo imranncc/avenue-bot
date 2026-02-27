@@ -127,3 +127,11 @@ def apply(current,proposal,phrase,writer=write):
     if not verified(current,working,proposal.rows()):
         raise RuntimeError("readback mismatch")
     return Snapshot(current.revision+1,tuple(working))
+
+
+def fail_on(page):
+    def interrupted(cells,target):
+        if target[0]==page:
+            raise RuntimeError("interrupted")
+        write(cells,target)
+    return interrupted
