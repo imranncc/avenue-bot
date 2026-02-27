@@ -154,3 +154,15 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         with self.assertRaises(ValueError):
             app.pages([],0)
+
+    def test_reject_missing_pages_and_repeated_grade_controls(self):
+        import gradebook as app
+        seq = app.pages(app.roster())
+        self.assertEqual(app.discover(seq),app.roster())
+        for bad in (seq[:2],seq[::-1],seq[1:],seq[:1]+seq[2:]):
+            with self.assertRaises(ValueError): app.discover(bad)
+
+    def test_cross_page_collision(self):
+        import gradebook as app
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            app.discover(app.pages(app.roster()[:5]+app.roster()[:1]))
