@@ -188,3 +188,21 @@ class DemoTests(unittest.TestCase):
             result = json.loads(out.splitlines()[-1])
             self.assertEqual(result["applied"],count)
             self.assertNotIn("DEMO-",str(result))
+
+    def test_require_fresh_confirmation_when_only_the_proposed_mark_changes(self):
+        from correction import replace, changes
+        book = {"DEMO-01":None}
+        first = a.Review(book,"slot,score\nDEMO-01,0")
+        second = replace(first,book,"slot,score\nDEMO-01,95")
+        self.assertEqual(changes(first,second),{})
+        self.assertEqual(second.confirm(book,"APPLY DEMO")["DEMO-01"],95)
+        with self.assertRaises(RuntimeError):
+            first.confirm(book,"APPLY DEMO")
+
+    def test_stale_replacement_never_overwrites(self):
+        from correction import replace
+        book, old = a.fixture(True)
+        book["DEMO-01"] = 0
+        with self.assertRaises(RuntimeError):
+            replace(old,book,"slot,score")
+        self.assertEqual(book["DEMO-01"],0)
