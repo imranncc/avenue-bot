@@ -60,3 +60,14 @@ class Snapshot:
 
 def initial():
     return Snapshot(0,roster())
+
+
+CLEAN = "slot,score\nDEMO-01,75.25\nDEMO-02,0\nDEMO-03,90\nDEMO-05,0"
+
+
+def inspect(snapshot, sheet):
+    locked = {c.key for c in snapshot.cells if c.locked}
+    for number,key,value,state in Review(snapshot.marks(),sheet).rows:
+        if key in locked and state == "ready":
+            value,state = None,"locked"
+        yield number,key,value,state
