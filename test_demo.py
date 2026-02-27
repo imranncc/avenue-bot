@@ -401,3 +401,16 @@ class DemoTests(unittest.TestCase):
     def test_fixed_scenario_names(self):
         import gradebook as app
         with self.assertRaises(KeyError):app.scenario("custom")
+
+    def test_generate_review_and_recovery_states_from_the_same_transaction(self):
+        import gradebook as app
+        r=app.simulate("Ready")
+        self.assertEqual(r["restored"],r["before"])
+        self.assertNotEqual(r["after"],r["before"])
+
+    def test_no_partial_preview(self):
+        import gradebook as app
+        for name in ("Interrupted","Lost write","Occupied"):
+            r=app.simulate(name)
+            self.assertEqual(r["before"],r["after"])
+            self.assertNotIn("restored",r)
