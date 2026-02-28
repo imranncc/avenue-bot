@@ -158,3 +158,21 @@ class Desk:
         request,self.pending = self.pending,None
         self.current = apply(self.current,request,phrase,writer)
         return self.current
+
+
+class ReversibleDesk(Desk):
+    previous = None
+
+    def confirm(self,phrase,writer=write):
+        before = self.current
+        result = super().confirm(phrase,writer)
+        self.previous = before
+        return result
+
+    def undo(self):
+        if self.previous is None or self.previous.revision+1 != self.current.revision:
+            raise RuntimeError("undo unavailable")
+        self.cancel()
+        self.current = replace(self.previous,revision=self.current.revision+1)
+        self.previous = None
+        return self.current
