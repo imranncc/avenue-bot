@@ -184,3 +184,15 @@ def receipt(before,after):
     return dict(revision=after.revision,
                 changed=sum(a.mark!=b.mark for a,b in zip(before.cells,after.cells)),
                 filled=sum(c.mark is not None for c in after.cells))
+
+
+def scenario(name):
+    choices = {
+        "Ready":(CLEAN,write),
+        "Duplicate":(CLEAN+"\nDEMO-01,5",write),
+        "Locked":(CLEAN+"\nDEMO-06,55",write),
+        "Occupied":(CLEAN.replace("02,0","02,1"),write),
+        "Interrupted":(CLEAN,fail_on(3)),
+        "Lost write":(CLEAN,lambda cells,t: None),
+    }
+    return choices[name]
