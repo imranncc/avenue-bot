@@ -33,7 +33,7 @@ def roster():
 def discover(sequence, expected=6):
     cells = {}
     for index, (number, batch) in enumerate(sequence,1):
-        if number != index or not batch:
+        if type(number) is not int or number != index or not batch:
             raise ValueError("incomplete page")
         for cell in batch:
             if cell.key in cells:
@@ -100,6 +100,8 @@ class Proposal:
 
 def write(cells,target):
     page,row,key,value = target
+    if type(page) is not int or type(row) is not int:
+        raise RuntimeError("missing control")
     index = (page-1)*2+row-1
     if row not in (1,2) or not 0 <= index < len(cells):
         raise RuntimeError("missing control")
