@@ -456,3 +456,21 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         import subprocess,sys
         self.assertEqual(subprocess.check_output([sys.executable,"gradebook.py"],text=True),app.document()+"\n")
+
+    def test_test_roster_order_and_score_boundaries_across_every_permutation(self):
+        import gradebook as app
+        from itertools import permutations
+        for cells in permutations(app.roster()):
+            s=app.Snapshot(0,cells)
+            out=app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO")
+            self.assertEqual(out.marks()["DEMO-01"],app.Decimal("75.25"))
+            self.assertEqual(out.marks()["DEMO-05"],0)
+            self.assertIsNone(out.marks()["DEMO-06"])
+
+    def test_quarter_point_sweep(self):
+        import gradebook as app
+        s=app.initial()
+        for i in range(401):
+            score=app.Decimal(i)/4
+            q=app.Proposal(s,"slot,score\nDEMO-01,"+str(score))
+            self.assertEqual(app.apply(s,q,"APPLY DEMO").marks()["DEMO-01"],score)
