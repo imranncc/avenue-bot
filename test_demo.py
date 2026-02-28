@@ -258,3 +258,16 @@ class DemoTests(unittest.TestCase):
         s=app.initial()
         with self.assertRaisesRegex(RuntimeError,"readback"):
             app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",lambda c,t:None)
+
+    def test_inject_interruptions_at_each_page_boundary(self):
+        import gradebook as app
+        for page in range(1,4):
+            s=app.initial()
+            with self.assertRaisesRegex(RuntimeError,"interrupted"):
+                app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",app.fail_on(page))
+            self.assertEqual(s,app.initial())
+
+    def test_interruption_control(self):
+        import gradebook as app
+        s=app.initial()
+        self.assertEqual(app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",app.fail_on(4)).revision,1)
