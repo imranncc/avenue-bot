@@ -426,3 +426,13 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         self.assertIn("default-src 'none'",app.shell())
         self.assertNotIn(" src=",app.shell())
+
+    def test_show_the_roster_and_incoming_scores_side_by_side(self):
+        import gradebook as app
+        self.assertEqual(app.panel().count("<table "),2)
+        self.assertIn("role=status",app.panel())
+
+    def test_exclude_live_inputs(self):
+        import gradebook as app
+        self.assertNotIn("<input",app.panel())
+        self.assertNotIn("<form",app.panel())
