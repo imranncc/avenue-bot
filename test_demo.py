@@ -379,3 +379,14 @@ class DemoTests(unittest.TestCase):
         d.confirm("APPLY DEMO")
         d.current=app.replace(d.current,revision=9)
         with self.assertRaises(RuntimeError):d.undo()
+
+    def test_summarize_rehearsal_outcomes_without_exposing_cell_values(self):
+        import gradebook as app
+        s=app.initial()
+        out=app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO")
+        self.assertEqual(app.receipt(s,out),{"revision":1,"changed":3,"filled":4})
+
+    def test_reject_mismatched_receipt(self):
+        import gradebook as app
+        s=app.initial()
+        with self.assertRaises(ValueError):app.receipt(s,app.Snapshot(1,s.cells[::-1]))
