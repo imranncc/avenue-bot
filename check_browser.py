@@ -39,6 +39,22 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert t.is_disabled('#apply') and t.is_disabled('#undo')
             assert t.inner_text('#book')==orig
             assert t.evaluate('document.body.scrollWidth<=innerWidth')
+        def expect_focus(selector):
+            assert t.locator(selector).evaluate("el => document.activeElement === el")
+        t.select_option("#choice", "Ready")
+        t.press("#apply", "Enter")
+        expect_focus("#undo")
+        t.keyboard.press("Enter")
+        expect_focus("#reset")
+        assert t.inner_text("#book") == orig
+        t.keyboard.press("Enter")
+        t.press("#cancel", "Space")
+        expect_focus("#reset")
+        for case in ("Interrupted", "Lost write"):
+            t.select_option("#choice", case)
+            t.press("#apply", "Enter")
+            expect_focus("#reset")
+            assert t.inner_text("#book") == orig
         print(w,'six scenarios passed')
     assert not errors,errors
     b.close()

@@ -298,10 +298,13 @@ function closeReview(message){
 by("apply").onclick=()=>{
  roster(preview.after);closeReview(preview.state+" · "+preview.receipt.changed+" changed");
  by("undo").disabled=!preview.restored;
+ by(preview.restored?"undo":"reset").focus();
 };
-by("cancel").onclick=()=>closeReview("Canceled · 0 changed");
+by("cancel").onclick=()=>{
+ closeReview("Canceled · 0 changed");by("reset").focus();
+};
 by("undo").onclick=()=>{
- roster(preview.restored);closeReview("Restored the starting roster.");by("undo").disabled=true;
+ roster(preview.restored);closeReview("Restored the starting roster.");by("undo").disabled=true;by("reset").focus();
 };
 </script></html>"""
 
