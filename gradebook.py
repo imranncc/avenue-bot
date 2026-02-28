@@ -273,3 +273,23 @@ function reset(){
 }
 by("choice").onchange=by("reset").onclick=reset;reset();
 """
+
+
+def document():
+    return shell()+panel()+"<script>"+script()+"""
+function closeReview(message){
+ by("notice").textContent=message;by("apply").disabled=true;by("cancel").disabled=true;
+}
+by("apply").onclick=()=>{
+ roster(preview.after);closeReview(preview.state+" · "+preview.receipt.changed+" changed");
+ by("undo").disabled=!preview.restored;
+};
+by("cancel").onclick=()=>closeReview("Canceled · 0 changed");
+by("undo").onclick=()=>{
+ roster(preview.restored);closeReview("Restored the starting roster.");by("undo").disabled=true;
+};
+</script></html>"""
+
+
+if __name__ == "__main__":
+    print(document())
