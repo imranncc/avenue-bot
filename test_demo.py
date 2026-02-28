@@ -446,3 +446,13 @@ class DemoTests(unittest.TestCase):
         import gradebook as app
         self.assertIn(".textContent=val",app.script())
         self.assertNotIn("innerHTML",app.script())
+
+    def test_expose_cancellation_readback_failure_and_undo_in_the_browser(self):
+        import gradebook as app
+        self.assertIn("disabled=!preview.restored",app.document())
+        self.assertIn("Canceled",app.document())
+
+    def test_document_from_cli(self):
+        import gradebook as app
+        import subprocess,sys
+        self.assertEqual(subprocess.check_output([sys.executable,"gradebook.py"],text=True),app.document()+"\n")
