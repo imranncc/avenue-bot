@@ -206,3 +206,176 @@ class DemoTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             replace(old,book,"slot,score")
         self.assertEqual(book["DEMO-01"],0)
+
+    def test_model_fictional_grade_cells_with_explicit_edit_permissions(self):
+        import gradebook as app
+        self.assertEqual(app.Cell(" demo-01 ", "0").mark,0)
+        self.assertTrue(app.Cell("DEMO-02",locked=True).locked)
+
+    def test_reject_ambiguous_permission(self):
+        import gradebook as app
+        with self.assertRaises(ValueError):
+            app.Cell("DEMO-01", locked="yes")
+
+    def test_split_the_demo_roster_into_stable_pages(self):
+        import gradebook as app
+        self.assertEqual([len(p) for _,p in app.pages(app.roster(),4)],[4,2])
+
+    def test_reject_empty_page_size(self):
+        import gradebook as app
+        with self.assertRaises(ValueError):
+            app.pages([],0)
+
+    def test_reject_missing_pages_and_repeated_grade_controls(self):
+        import gradebook as app
+        seq = app.pages(app.roster())
+        self.assertEqual(app.discover(seq),app.roster())
+        for bad in (seq[:2],seq[::-1],seq[1:],seq[:1]+seq[2:]):
+            with self.assertRaises(ValueError): app.discover(bad)
+
+    def test_cross_page_collision(self):
+        import gradebook as app
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            app.discover(app.pages(app.roster()[:5]+app.roster()[:1]))
+
+    def test_bind_each_sheet_to_a_versioned_roster_snapshot(self):
+        import gradebook as app
+        s=app.initial()
+        self.assertEqual(s.marks(),app.replace(s,revision=2).marks())
+        self.assertNotEqual(s,app.replace(s,revision=2))
+
+    def test_reject_bad_snapshot(self):
+        import gradebook as app
+        with self.assertRaises(ValueError): app.Snapshot(-1,app.roster())
+        with self.assertRaises(ValueError): app.Snapshot(0,())
+
+    def test_distinguish_locked_cells_from_eligible_blank_scores(self):
+        import gradebook as app
+        rows=list(app.inspect(app.initial(),app.CLEAN+"\nDEMO-06,44"))
+        self.assertEqual(rows[-1][2:],(None,"locked"))
+        self.assertFalse(app.allowed(rows))
+
+    def test_locked_duplicates_stay_hidden(self):
+        import gradebook as app
+        rows=list(app.inspect(app.initial(),"slot,score\nDEMO-06,1\nDEMO-06,2"))
+        self.assertEqual([r[-1] for r in rows],["duplicate"]*2)
+
+    def test_map_eligible_rows_back_to_their_visible_controls(self):
+        import gradebook as app
+        s=app.initial()
+        rows=tuple(app.inspect(s,app.CLEAN))
+        self.assertEqual([t[:2] for t in app.targets(s,rows)],[(1,1),(2,1),(3,1)])
+        r=app.Snapshot(1,s.cells[::-1])
+        self.assertEqual(app.targets(r,rows,3)[0][:2],(2,3))
+
+    def test_empty_target_batch(self):
+        import gradebook as app
+        with self.assertRaises(ValueError): app.targets(app.initial(),[])
+
+    def test_expire_confirmations_when_the_roster_revision_changes(self):
+        import gradebook as app
+        s=app.initial()
+        p=app.Proposal(s,app.CLEAN)
+        with self.assertRaises(RuntimeError):
+            p.authorize(app.replace(s,revision=2),"APPLY DEMO")
+        self.assertEqual(len(p.authorize(s,"APPLY DEMO")),3)
+
+    def test_reject_unconfirmed_edit(self):
+        import gradebook as app
+        s=app.initial()
+        with self.assertRaises(ValueError):
+            app.Proposal(s,app.CLEAN).authorize(s,"yes")
+
+    def test_check_each_target_against_its_current_page_and_row(self):
+        import gradebook as app
+        cells=list(app.roster())
+        app.write(cells,(1,1,"DEMO-01",0))
+        self.assertEqual(cells[0].mark,0)
+        with self.assertRaises(RuntimeError):app.write(cells,(1,1,"DEMO-01",1))
+
+    def test_moved_or_locked_controls(self):
+        import gradebook as app
+        for t in [(1,2,"DEMO-01",6),(3,2,"DEMO-06",2),(7,1,"DEMO-01",3),(1,0,"DEMO-01",3)]:
+            with self.assertRaises(RuntimeError):app.write(list(app.roster()),t)
+
+    def test_verify_the_complete_gradebook_after_entering_scores(self):
+        import gradebook as app
+        s=app.initial()
+        rows=tuple(app.inspect(s,app.CLEAN))
+        cells=list(s.cells)
+        for t in app.targets(s,rows):app.write(cells,t)
+        self.assertTrue(app.verified(s,cells,rows))
+        cells[0]=app.replace(cells[0],mark=75)
+        self.assertFalse(app.verified(s,cells,rows))
+
+    def test_detect_permission_drift(self):
+        import gradebook as app
+        s=app.initial()
+        cells=list(s.cells)
+        cells[-1]=app.replace(cells[-1],locked=False)
+        self.assertFalse(app.verified(s,cells,[]))
+        self.assertFalse(app.verified(s,cells[:-1],[]))
+
+    def test_publish_a_new_in_memory_revision_only_after_readback(self):
+        import gradebook as app
+        s=app.initial()
+        result=app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO")
+        self.assertEqual(result.revision,1)
+        self.assertEqual(result.marks()["DEMO-05"],0)
+        self.assertIsNone(s.marks()["DEMO-05"])
+
+    def test_silent_write_loss(self):
+        import gradebook as app
+        s=app.initial()
+        with self.assertRaisesRegex(RuntimeError,"readback"):
+            app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",lambda c,t:None)
+
+    def test_inject_interruptions_at_each_page_boundary(self):
+        import gradebook as app
+        for page in range(1,4):
+            s=app.initial()
+            with self.assertRaisesRegex(RuntimeError,"interrupted"):
+                app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",app.fail_on(page))
+            self.assertEqual(s,app.initial())
+
+    def test_interruption_control(self):
+        import gradebook as app
+        s=app.initial()
+        self.assertEqual(app.apply(s,app.Proposal(s,app.CLEAN),"APPLY DEMO",app.fail_on(4)).revision,1)
+
+    def test_consume_each_confirmation_once_even_when_entry_fails(self):
+        import gradebook as app
+        d=app.Desk()
+        d.begin(app.CLEAN)
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO",app.fail_on(2))
+        with self.assertRaisesRegex(RuntimeError,"no review"): d.confirm("APPLY DEMO")
+        d.begin(app.CLEAN)
+        self.assertEqual(d.confirm("APPLY DEMO").revision,1)
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO")
+
+    def test_cancel_desk(self):
+        import gradebook as app
+        d=app.Desk()
+        d.begin(app.CLEAN)
+        d.cancel()
+        with self.assertRaises(RuntimeError): d.confirm("APPLY DEMO")
+
+    def test_restore_the_previous_demo_without_reviving_stale_approvals(self):
+        import gradebook as app
+        d=app.ReversibleDesk()
+        d.begin(app.CLEAN)
+        old=d.pending
+        d.confirm("APPLY DEMO")
+        s=d.undo()
+        self.assertEqual(s.cells,app.roster())
+        self.assertEqual(s.revision,2)
+        with self.assertRaises(RuntimeError):old.authorize(s,"APPLY DEMO")
+        with self.assertRaises(RuntimeError):d.undo()
+
+    def test_reject_stale_undo(self):
+        import gradebook as app
+        d=app.ReversibleDesk()
+        d.begin(app.CLEAN)
+        d.confirm("APPLY DEMO")
+        d.current=app.replace(d.current,revision=9)
+        with self.assertRaises(RuntimeError):d.undo()
