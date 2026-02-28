@@ -135,3 +135,26 @@ def fail_on(page):
             raise RuntimeError("interrupted")
         write(cells,target)
     return interrupted
+
+
+class Desk:
+    def __init__(self):
+        self.current = initial()
+        self.pending = None
+
+    def begin(self,sheet):
+        self.pending = None
+        candidate = Proposal(self.current,sheet)
+        rows = candidate.rows()
+        self.pending = candidate
+        return rows
+
+    def cancel(self):
+        self.pending = None
+
+    def confirm(self,phrase,writer=write):
+        if self.pending is None:
+            raise RuntimeError("no review")
+        request,self.pending = self.pending,None
+        self.current = apply(self.current,request,phrase,writer)
+        return self.current
