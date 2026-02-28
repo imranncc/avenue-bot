@@ -19,3 +19,33 @@ class BoundaryTests(unittest.TestCase):
             ):
                 app.write(cells, (page, row, "DEMO-01", 25))
             self.assertEqual(tuple(cells), app.roster())
+
+    def test_writer_cannot_start_a_nested_review(self):
+        desk = app.ReversibleDesk()
+        desk.begin(app.CLEAN)
+
+        def nested(cells, target):
+            app.write(cells, target)
+            desk.begin(app.CLEAN)
+
+        with self.assertRaisesRegex(RuntimeError, "write in progress"):
+            desk.confirm("APPLY DEMO", nested)
+        self.assertEqual(desk.current, app.initial())
+        self.assertIsNone(desk.pending)
+        desk.begin(app.CLEAN)
+        self.assertEqual(desk.confirm("APPLY DEMO").revision, 1)
+
+    def test_writer_cannot_undo_a_previous_batch(self):
+        desk = app.ReversibleDesk()
+        desk.begin(app.CLEAN)
+        saved = desk.confirm("APPLY DEMO")
+        desk.begin("slot,score\nDEMO-04,7")
+
+        def nested(cells, target):
+            desk.undo()
+            app.write(cells, target)
+
+        with self.assertRaisesRegex(RuntimeError, "write in progress"):
+            desk.confirm("APPLY DEMO", nested)
+        self.assertEqual(desk.current, saved)
+        self.assertEqual(desk.undo().cells, app.roster())
