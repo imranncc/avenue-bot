@@ -196,3 +196,28 @@ def scenario(name):
         "Lost write":(CLEAN,lambda cells,t: None),
     }
     return choices[name]
+
+
+def view(snapshot):
+    return [[c.key,"Blank" if c.mark is None else str(c.mark),c.locked]
+            for c in snapshot.cells]
+
+
+def simulate(name):
+    sheet,writer = scenario(name)
+    desk = ReversibleDesk()
+    start = desk.current
+    rows = desk.begin(sheet)
+    state = "blocked"
+    data = dict(before=view(start), ready=allowed(rows),
+                rows=[[k,str(v) if v is not None else "-",s] for _,k,v,s in rows])
+    if data["ready"]:
+        try:
+            desk.confirm("APPLY DEMO",writer)
+            state = "applied"
+        except RuntimeError as error:
+            state = str(error)
+    data.update(state=state,after=view(desk.current),receipt=receipt(start,desk.current))
+    if state=="applied":
+        data["restored"] = view(desk.undo())
+    return data
