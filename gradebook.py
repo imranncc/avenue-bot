@@ -80,3 +80,19 @@ def targets(snapshot, rows, size=2):
                  for i,cell in enumerate(batch,1)}
     return tuple((*locations[key],key,value) for _,key,value,status in rows
                  if status == "ready")
+
+
+@dataclass(frozen=True)
+class Proposal:
+    source: Snapshot
+    sheet: str
+
+    def rows(self):
+        return tuple(inspect(self.source,self.sheet))
+
+    def authorize(self,current,phrase):
+        if current != self.source:
+            raise RuntimeError("expired")
+        if phrase != "APPLY DEMO":
+            raise ValueError("confirmation required")
+        return targets(current,self.rows())
