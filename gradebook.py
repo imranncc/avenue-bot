@@ -33,7 +33,7 @@ def roster():
 def discover(sequence, expected=6):
     cells = {}
     for index, (number, batch) in enumerate(sequence,1):
-        if number != index or not batch:
+        if type(number) is not int or number != index or not batch:
             raise ValueError("incomplete page")
         for cell in batch:
             if cell.key in cells:
@@ -100,6 +100,8 @@ class Proposal:
 
 def write(cells,target):
     page,row,key,value = target
+    if type(page) is not int or type(row) is not int:
+        raise RuntimeError("missing control")
     index = (page-1)*2+row-1
     if row not in (1,2) or not 0 <= index < len(cells):
         raise RuntimeError("missing control")
@@ -139,10 +141,16 @@ def fail_on(page):
 
 class Desk:
     def __init__(self):
+        self._writing = False
         self.current = initial()
         self.pending = None
 
+    def _require_idle(self):
+        if self._writing:
+            raise RuntimeError("write in progress")
+
     def begin(self,sheet):
+        self._require_idle()
         self.pending = None
         candidate = Proposal(self.current,sheet)
         rows = candidate.rows()
@@ -150,13 +158,19 @@ class Desk:
         return rows
 
     def cancel(self):
+        self._require_idle()
         self.pending = None
 
     def confirm(self,phrase,writer=write):
+        self._require_idle()
         if self.pending is None:
             raise RuntimeError("no review")
         request,self.pending = self.pending,None
-        self.current = apply(self.current,request,phrase,writer)
+        self._writing = True
+        try:
+            self.current = apply(self.current,request,phrase,writer)
+        finally:
+            self._writing = False
         return self.current
 
 
@@ -170,6 +184,7 @@ class ReversibleDesk(Desk):
         return result
 
     def undo(self):
+        self._require_idle()
         if self.previous is None or self.previous.revision+1 != self.current.revision:
             raise RuntimeError("undo unavailable")
         self.cancel()
