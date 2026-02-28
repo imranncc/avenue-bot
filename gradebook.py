@@ -254,3 +254,22 @@ button:enabled{cursor:pointer}button:disabled{opacity:.5}#apply{background:#125d
 <section><h2>Incoming scores</h2><table aria-label="Incoming"><thead><tr><th>Slot<th>Mark<th>Outcome</thead><tbody id=rows></tbody></table></section></main>
 <p id=notice role=status></p><button id=apply>Apply demo</button> <button id=cancel>Cancel</button>
 <button id=undo>Undo</button> <button id=reset>Start again</button>"""
+
+
+def script():
+    return """
+const by=id=>document.getElementById(id), data=JSON.parse(by("cases").textContent);
+let preview;
+for(const name of Object.keys(data))by("choice").add(new Option(name,name));
+function table(id,values){
+ const body=by(id);body.replaceChildren();
+ for(const row of values){const tr=body.insertRow();for(const val of row)tr.insertCell().textContent=val;}
+}
+function roster(cells){table("book",cells.map(([k,v,l])=>[k,v,l?"Locked":"Open"]));}
+function reset(){
+ preview=data[by("choice").value];roster(preview.before);table("rows",preview.rows);
+ by("apply").disabled=!preview.ready;by("undo").disabled=true;by("cancel").disabled=false;
+ by("notice").textContent=preview.ready?"Review the three changes before applying.":"Blocked. Resolve conflicts first.";
+}
+by("choice").onchange=by("reset").onclick=reset;reset();
+"""
