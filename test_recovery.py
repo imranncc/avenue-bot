@@ -1,9 +1,23 @@
+import contextlib
+import io
 import unittest
 
+from examples import recovery
 import gradebook as app
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_recovery_trace(self):
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            recovery.main()
+        self.assertEqual(len(stream.getvalue().splitlines()), 3)
+        self.assertEqual(stream.getvalue().splitlines(), [
+            "interrupted  revision=0 changed=0 filled=1",
+            "retried      revision=1 changed=3 filled=4",
+            "undone       revision=2 changed=3 filled=1",
+        ])
+
     def test_only_the_last_write_is_lost(self):
         attempts = []
 
