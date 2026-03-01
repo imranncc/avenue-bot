@@ -17,13 +17,19 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         t.set_viewport_size({'width':w,'height':840})
         t.goto(page.as_uri())
         orig=t.inner_text('#book')
+        def mark(key):
+            return t.locator("#book tr").filter(has_text=key).locator("td").nth(1).inner_text()
+        assert mark("DEMO-02") == "0" and mark("DEMO-05") == "Blank"
         assert t.locator('#book tr').count()==6
         t.click('#cancel')
         assert t.is_disabled('#apply') and t.inner_text('#book')==orig
         t.click('#reset')
         t.click('#apply')
         assert '75.25' in t.inner_text('#book') and t.is_disabled('#apply')
+        assert mark("DEMO-02") == mark("DEMO-05") == "0"
+        assert mark("DEMO-03") == "90"
         t.click('#undo')
+        assert mark("DEMO-05") == "Blank" and mark("DEMO-02") == "0"
         assert t.inner_text('#book')==orig and t.is_disabled('#undo')
         for k in ('Duplicate','Locked','Occupied','Interrupted','Lost write'):
             t.select_option('#choice',k)
