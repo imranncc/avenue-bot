@@ -141,10 +141,16 @@ def fail_on(page):
 
 class Desk:
     def __init__(self):
+        self._writing = False
         self.current = initial()
         self.pending = None
 
+    def _require_idle(self):
+        if self._writing:
+            raise RuntimeError("write in progress")
+
     def begin(self,sheet):
+        self._require_idle()
         self.pending = None
         candidate = Proposal(self.current,sheet)
         rows = candidate.rows()
@@ -152,13 +158,19 @@ class Desk:
         return rows
 
     def cancel(self):
+        self._require_idle()
         self.pending = None
 
     def confirm(self,phrase,writer=write):
+        self._require_idle()
         if self.pending is None:
             raise RuntimeError("no review")
         request,self.pending = self.pending,None
-        self.current = apply(self.current,request,phrase,writer)
+        self._writing = True
+        try:
+            self.current = apply(self.current,request,phrase,writer)
+        finally:
+            self._writing = False
         return self.current
 
 
@@ -172,6 +184,7 @@ class ReversibleDesk(Desk):
         return result
 
     def undo(self):
+        self._require_idle()
         if self.previous is None or self.previous.revision+1 != self.current.revision:
             raise RuntimeError("undo unavailable")
         self.cancel()
