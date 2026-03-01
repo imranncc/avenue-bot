@@ -490,3 +490,22 @@ class DemoTests(unittest.TestCase):
         script=Path("check_browser.py").read_text()
         self.assertIn("page.as_uri()",script)
         self.assertNotIn("storage_state",script)
+
+    def test_check_cancellation_and_recovery_after_every_simulated_failure(self):
+        import gradebook as app
+        for name in ("Interrupted","Lost write"):
+            sheet,writer=app.scenario(name)
+            d=app.ReversibleDesk()
+            d.begin(sheet)
+            with self.assertRaises(RuntimeError):d.confirm("APPLY DEMO",writer)
+            with self.assertRaises(RuntimeError):d.undo()
+            d.begin(app.CLEAN)
+            d.confirm("APPLY DEMO")
+            self.assertEqual(d.undo().cells, app.roster())
+
+    def test_replacement_parse_failure_clears_desk(self):
+        import gradebook as app
+        d=app.Desk()
+        d.begin(app.CLEAN)
+        with self.assertRaises(ValueError):d.begin('slot,score\n"bad')
+        with self.assertRaises(RuntimeError):d.confirm("APPLY DEMO")

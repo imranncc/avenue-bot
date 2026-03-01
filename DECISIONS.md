@@ -15,3 +15,10 @@ An unterminated quoted record escaped as a CSV exception. Convert a broken heade
 ## The outcome diff cannot authorize a change
 
 Two different scores for the same empty slot both appear ready. An empty eligibility diff therefore says nothing about whether the value changed. Always display the replacement, retire its predecessor and require fresh confirmation. Keep the value out of the shareable receipt.
+
+
+## Protect the full batch
+
+The interrupted case stopped at page three after two edits to the working copy. The lost-write case returned without storing a mark. Both browser cases showed zero changes. Preserve the staged copy until every slot, mark and permission matches. A failed attempt consumes its confirmation. Undo advances the revision even when values return to their starting point.
+
+The command-line correction helper can preserve the previous review on a parse error. The gradebook desk clears its pending approval before a new import so an invalid replacement cannot leave a clickable old action. The browser displays fixed scenarios and has no file upload.
