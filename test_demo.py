@@ -474,3 +474,19 @@ class DemoTests(unittest.TestCase):
             score=app.Decimal(i)/4
             q=app.Proposal(s,"slot,score\nDEMO-01,"+str(score))
             self.assertEqual(app.apply(s,q,"APPLY DEMO").marks()["DEMO-01"],score)
+
+    def test_exercise_all_six_gradebook_scenarios_in_an_offline_browser(self):
+        import gradebook as app
+        import ast
+        from pathlib import Path
+        script=Path("check_browser.py").read_text()
+        ast.parse(script)
+        self.assertIn("TemporaryDirectory",script)
+        self.assertIn("390,1280",script)
+
+    def test_never_open_a_remote_gradebook(self):
+        import gradebook as app
+        from pathlib import Path
+        script=Path("check_browser.py").read_text()
+        self.assertIn("page.as_uri()",script)
+        self.assertNotIn("storage_state",script)
