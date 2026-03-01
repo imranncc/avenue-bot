@@ -20,3 +20,19 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(desk.current, app.initial())
         with self.assertRaisesRegex(RuntimeError, "no review"):
             desk.confirm("APPLY DEMO")
+
+    def test_undo_preserves_first_batch_and_retires_pending_review(self):
+        desk = app.ReversibleDesk()
+        desk.begin("slot,score\nDEMO-01,12")
+        first = desk.confirm("APPLY DEMO")
+        desk.begin("slot,score\nDEMO-03,18")
+        desk.confirm("APPLY DEMO")
+        desk.begin("slot,score\nDEMO-04,25")
+        restored = desk.undo()
+        self.assertEqual(restored.cells, first.cells)
+        self.assertEqual(restored.revision, 3)
+        self.assertIsNone(desk.pending)
+        with self.assertRaisesRegex(RuntimeError, "no review"):
+            desk.confirm("APPLY DEMO")
+        with self.assertRaisesRegex(RuntimeError, "undo unavailable"):
+            desk.undo()
